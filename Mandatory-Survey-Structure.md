@@ -10,3 +10,6 @@ This section must be the first one, and **must not** include a `Would you like t
 
 ## Specific Questions
 Specific questions must be ordered in relevant sections. All sections (other than "General Questions") must include a pre-section question.
+
+## Final question/Open comment box
+A final question like `Do you have any other feedback to share with the WCA that was not covered in any of the previous questions (...)?` must include a specific TOPIC_CODE (currently listed as "Other Comments" in the topics.py file): `<TOPIC_CODE>) Do you have any other feedback to share with the WCA that was not covered (...)?`
