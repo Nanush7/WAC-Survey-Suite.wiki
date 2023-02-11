@@ -1,4 +1,4 @@
-### The structure described below **must** be followed for the suite to work properly.
+#### The structure described below **must** be followed for the suite to work properly.
 
 **Definition:** A "section" is a group of questions related to a specific topic. Sections are only visible in the survey website, and won't be visible in the exported CSV file.
 
