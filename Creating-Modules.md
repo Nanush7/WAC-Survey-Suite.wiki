@@ -1,6 +1,4 @@
-# Creating Modules
-
-## Mandatory structure of a module
+# Mandatory structure of a module
 
 You can do virtually anything inside your module, but you must add the following elements:
 
@@ -41,11 +39,11 @@ After running `super().__init__(...)`, the following attributes will be availabl
 * out: this object provides several output and logging methods. You can use it to display colored and/or prefixed output, clear the screen and other things. For more information see "Output" below.
 * startup_completed: bool. This is mostly used for internal purposes. This attribute indicates if the module was started up successfully (more information below).
 
-## Optional built-in methods
+# Optional built-in methods
 
 The following methods are not required.
 
-### Startup
+## Startup
 
 ```python3
 def startup(self) -> bool:
@@ -66,7 +64,7 @@ Why would I want to use this method?
 
 When you first open the CLI (`$ python3 main.py`), modules are loaded by instantiating their classes (the `__init__` method of each class is called). On the other hand, the `startup` method of each module is called before running the module for the first time only. This way, if the module is never used in a session, the `startup` method won't be executed at all.
 
-### Close
+## Close
 
 ```python3
 def close(self) -> None:
@@ -79,7 +77,7 @@ def close(self) -> None:
 
 This might be useful if you want to do any last thing (i.e. close a file).
 
-### On File Change
+## On File Change
 ```python3
 def on_file_change(self, file) -> None:
     """
