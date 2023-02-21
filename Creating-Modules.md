@@ -88,4 +88,6 @@ def on_file_change(self, file) -> None:
 ```
 If you change the survey file using the "c" option in the main interface, the CLI will let every module know that the file changed by calling their respective `on_file_change` method, providing the new file as an argument.
 
-**Warning:** Each time you get the `file` attribute (i.e. `x = self.file`), `self.file.seek(0)` will be called behind the scenes. This is to return the cursor to the beginning of the file. For this reason, you shouldn't use methods like `self.file.readline()`, because it will always read the same line; use `self.file.read()` instead.
+**Warning:** It is not recommended to change the file attribute manually, use the main interface option instead.
+
+**Caveat:** Each time you get the `file` attribute (i.e. `x = self.file`), `self.file.seek(0)` will be called behind the scenes. This is to return the cursor to the beginning of the file. For this reason, you shouldn't use methods like `self.file.readline()`, because it will always read the same line; use `self.file.read()` instead.
