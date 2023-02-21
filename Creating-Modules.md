@@ -22,9 +22,9 @@ class Name(builder.BaseModule):
 
         # You can add anything else down here.
 
-    def run(self):
+    def run(self) -> None:
         """
-        This method will be executed when the module is chosen from the main interface.
+        This method will be called when the module is chosen from the main interface.
         """
         # ...
 
@@ -40,3 +40,54 @@ After running `super().__init__(...)`, the following attributes will be availabl
 * file: file object. For example, you can create a pandas data frame from this file: `df = pandas.read_csv(self.file)`.
 * out: this object provides several output and logging methods. You can use it to display colored and/or prefixed output, clear the screen and other things. For more information see "Output" below.
 * startup_completed: bool. This is mostly used for internal purposes. This attribute indicates if the module was started up successfully (more information below).
+
+## Optional built-in methods
+
+The following methods are not required.
+
+### Startup
+
+```python3
+def startup(self) -> bool:
+    """
+    This method will be called right before running the module for the first time.
+    It must return True if the setup was successful, otherwise return False.
+    """
+    # Some startup task.
+    # If startup is successful:
+    return True
+    # Else:
+    return False
+```
+
+If this method returns a [falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy) value, the `self.run()` method won't be called. If the return value is [truthy](https://developer.mozilla.org/en-US/docs/Glossary/Truthy), the module will be executed and the `self.startup_completed` will be set to `True`, so this method (startup) won't be executed again.
+
+Why would I want to use this method?
+
+When you first open the CLI (`$ python3 main.py`), modules are loaded by instantiating their classes (the `__init__` method of each class is called). On the other hand, the `startup` method of each module is called before running the module for the first time only. This way, if the module is never used in a session, the `startup` method won't be executed at all.
+
+### Close
+
+```python3
+def close(self) -> None:
+    """
+    This method will be called automatically upon exiting the suite
+    at the main interface menu.
+    """
+    # ...
+```
+
+This might be useful if you want to do any last thing (i.e. close a file).
+
+### On File Change
+```python3
+def on_file_change(self, file) -> None:
+    """
+    This method will be called upon changing the survey CSV file
+    from the main CLI interface, and BEFORE changing the `self.file` attribute.
+    """
+    # ...
+```
+If you change the survey file using the "c" option in the main interface, the CLI will let every module know that the file changed by calling their respective `on_file_change` method.
+
+**Warning:** Each time you get the `file` attribute (i.e. `x = self.file`), `self.file.seek(0)` will be called behind the scenes. This is to return the cursor to the beginning of the file. For this reason, you shouldn't use methods like `self.file.readline()`, because it will always read the same line; use `self.file.read()` instead.
