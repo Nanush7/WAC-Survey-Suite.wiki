@@ -305,8 +305,8 @@ With prefixes:
 
 * `self.out.l_verbose(message)`: Message will be printed with `[DEBUG]` prefix.
 * `self.out.l_info(message)`: Message will be printed with `[INFO]` prefix.
-* `self.out.l_warning(message)`: Message will be printed with `[WARNING]` prefix in yellow.
-* `self.out.l_error(message)`: Message will be printed with `[ERROR]` prefix in red.
+* `self.out.l_warning(message)`: Message will be printed with `[WARNING]` prefix, in yellow.
+* `self.out.l_error(message)`: Message will be printed with `[ERROR]` prefix, in red.
 
 Without prefixes:
 
