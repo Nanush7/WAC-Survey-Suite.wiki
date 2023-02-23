@@ -7,7 +7,6 @@ This project was created for the World Cube Association (WCA) Advisory Council.
 * [Nanush7](https://github.com/Nanush7)
 
 ## Index
-1. Mandatory Survey Structure
-2. Installing the Suite
-3. Using the Modules
-4. Creating Modules
+1. [Mandatory Survey Structure](https://github.com/Nanush7/WAC-Survey-Suite/wiki/Mandatory-Survey-Structure)
+2. [Installing the Suite](https://github.com/Nanush7/WAC-Survey-Suite/wiki/Installing-the-Suite)
+3. [Creating Modules](https://github.com/Nanush7/WAC-Survey-Suite/wiki/Creating-Modules)
