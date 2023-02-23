@@ -34,7 +34,7 @@ After running `super().__init__(...)`, the following attributes will be availabl
 * version: str.
 * authors: str.
 * file: file object. For example, you can create a pandas data frame from this file: `df = pandas.read_csv(self.file)`.
-* out: this object provides several output and logging methods. You can use it to display colored and/or prefixed output, clear the screen and other things. For more information see "Output" below.
+* out: this object provides several output and logging methods. You can use it to display coloured and/or prefixed output, clear the screen and other things. For more information see "Output" below.
 * startup_completed: bool. This is mostly used for internal purposes. This attribute indicates if the module was started up successfully (more information below).
 
 # Optional built-in methods
@@ -58,7 +58,7 @@ def startup(self) -> bool:
 
 If this method returns a [falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy) value, the `self.run()` method won't be called. If the return value is [truthy](https://developer.mozilla.org/en-US/docs/Glossary/Truthy), the module will be executed and the `self.startup_completed` will be set to `True`, so this method (startup) won't be executed again.
 
-Why would I want to use this method?
+Why would you want to use this method?
 
 When you first open the CLI (`$ python3 main.py`), modules are loaded by instantiating their classes (the `__init__` method of each class is called). On the other hand, the `startup` method of each module is called before running the module for the first time only. This way, if the module is never used in a session, the `startup` method won't be executed at all.
 
@@ -75,7 +75,7 @@ def close(self) -> None:
 
 This might be useful if you want to do any last thing (i.e. close a file).
 
-**Note:** The close method will be called only if there was a successful startup and it won't be called if the program terminated because of an exeption.
+**Note:** The close method will be called only if there was a successful startup and it won't be called if the program terminated because of an exception.
 
 ## On File Change
 ```python3
@@ -94,7 +94,7 @@ If you change the survey file using the "c" option in the main interface, the CL
 
 # Interface building utilities
 
-## Menu class
+## Menu class
 
 This class provides methods to easily create menus. To create a menu you just need to create an instance of this class:
 
@@ -109,9 +109,9 @@ my_menu = builder.Menu()
 
 ```
 There are three arguments you can set upon instantiating the Menu class:
-`extra_start: str`, defaults to `''` (empty string). Here you can tell the Menu object to display some additional text **before** the options.
-`extra_end: str`, defaults to `''` (empty string). Here you can tell the Menu object to display some additional text **after** the options, but before the prompt prefix (the `-->` arrow indicating that the CLI is waiting for some input).
-`back_option: bool`, defaults to `False`. This will automatically add a 'back' string option (explained below) that will return 'back' if chosen.
+* `extra_start: str`, defaults to `''` (empty string). Here you can tell the Menu object to display some additional text **before** the options.
+* `extra_end: str`, defaults to `''` (empty string). Here you can tell the Menu object to display some additional text **after** the options, but before the prompt prefix (the `-->` arrow indicating that the CLI is waiting for some input).
+* `back_option: bool`, defaults to `False`. This will automatically add a 'back' string option (explained below) that will return 'back' if chosen.
 
 ### Displaying a menu
 
@@ -127,7 +127,7 @@ When you first create an instance of the Menu class, it won't include any option
 There are two types of options: "numbered" options and "string" options. Two things can happen when you call `my_menu.display()` and the user chooses an option:
 
 1. The display method returns the option selected by the user, which may be a string with the number of the option (numbered options) or a string with the name of the option (string options).
-2. If you specified a callback method for the selected option, the display method will be in charge of returning the result of the callback (see below).
+2. If you specified a callback method for the selected option, the display method will be in charge of returning the result of the callback (see "Using Callbacks" below).
 
 **String options:** Options of this type will be displayed before the numbered options, and they are selected by using a letter or a word (the option name). To create a string option you have to use the `my_menu.add_string_option` method, which has the following [signature](https://stackoverflow.com/a/72789014):
 ```python3
@@ -164,9 +164,9 @@ choice = my_menu.display()
 print(choice)
 ```
 
-Screenshot 1
+![1](https://user-images.githubusercontent.com/59543882/221009837-5de8ad2a-e85d-4f78-8669-b7b306eb0f60.png)
 
-### Using callbacks.
+### Using Callbacks
 
 If you want to call a function (or method) when the option is selected, you can provide a callable object to the `callback` argument. Any argument you want to pass to the callback object must be provided as `*args` and/or `**kwargs`.
 
@@ -190,9 +190,20 @@ print('The callback returned: ' + choice)
 ```
 This is the result of the previous code:
 
-Screenshot 2
+![2](https://user-images.githubusercontent.com/59543882/221009870-775260ed-cf16-45b7-b999-a4ec073d4742.png)
 
-### Enabling/disabling options.
+### The 'back' Option
+If you used `my_menu = builder.Menu(back_option=True)`, then this option will be added to the bottom of the menu, and it will just return 'back' when selected. So, if you wanted to create a main menu for your module, you could just do something like this:
+
+```python3
+while True:
+    choice = my_menu.display()
+    if choice == 'back':
+        break
+    # else ...
+```
+
+### Enabling and Disabling Options
 
 You can enable or disable options temporarily.
 
@@ -254,7 +265,7 @@ You can create ASCII tables using the built-in `builder.Table` class, which is s
 
 Example:
 
-Screenshot 3
+![3](https://user-images.githubusercontent.com/59543882/221009907-a188fc0d-4e21-46f5-8f65-49a75606e151.png)
 
 ### Create a Table
 
@@ -273,7 +284,7 @@ my_table.add_row(['Value 1', 'Value 2', 'Value 3'])
 ```
 You can also add rows upon creating the table, like this:
 ```python3
-my_table = builder.Table(['Column 1', 'Column 2'], [['Row 1 A', 'Row 1 B'], ['Row 2 A', 'Row 2 B']])
+my_table = builder.Table(['Column A', 'Column B'], [['Row 1 A', 'Row 1 B'], ['Row 2 A', 'Row 2 B']])
 ```
 
 **Note:** A row with less fields than columns in the table will be appended with empty spaces to fill the missing columns.
@@ -286,7 +297,29 @@ Just do `print(my_table)`.
 
 WAC Survey Suite version 1.0 does not have any further Table methods, but remember that the Table class is just a wrapper around the PrettyTable class, so you con use the methods included there.
 
-## Other Utils
+## Output
+
+At the beginning of this page you saw that your module will have a `self.out` attribute. This attribute object provides the following methods you can use for output purposes:
+
+With prefixes:
+
+* `self.out.l_verbose(message)`: Message will be printed with `[DEBUG]` prefix.
+* `self.out.l_info(message)`: Message will be printed with `[INFO]` prefix.
+* `self.out.l_warning(message)`: Message will be printed with `[WARNING]` prefix in yellow.
+* `self.out.l_error(message)`: Message will be printed with `[ERROR]` prefix in red.
+
+Without prefixes:
+
+* `self.out.p_red(message)`: Message will be printed in red.
+* `self.out.p_green(message)`: Message will be printed in green.
+* `self.out.p_blue(message)`: Message will be printed in blue.
+* `self.out.p_yellow(message)`: Message will be printed in yellow.
+
+Other:
+
+`self.out.clear()`: Clear the screen.
+
+## Other Utilities
 
 ### query_yes_no
 
