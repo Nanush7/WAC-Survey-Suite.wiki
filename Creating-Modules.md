@@ -271,9 +271,9 @@ To add a row to your list you have to use the `add_row` method passing a list wi
 ```python3
 my_table.add_row(['Value 1', 'Value 2', 'Value 3'])
 ```
-You also add rows upon creating the table, like this:
+You can also add rows upon creating the table, like this:
 ```python3
-my_table = builder.Table(['Column 1', 'Column 2'], [['Row 1 A', 'Row 1 B'], ['Row 2 A', 'Row 2 B]])
+my_table = builder.Table(['Column 1', 'Column 2'], [['Row 1 A', 'Row 1 B'], ['Row 2 A', 'Row 2 B']])
 ```
 
 **Note:** A row with less fields than columns in the table will be appended with empty spaces to fill the missing columns.
@@ -288,4 +288,26 @@ WAC Survey Suite version 1.0 does not have any further Table methods, but rememb
 
 ## Other Utils
 
-query_yes_no
+### query_yes_no
+
+This function will simply ask a yes/no question to the user, and it will return either True (yes) or False (no).
+
+```python3
+def query_yes_no(question, default=None) -> bool:
+    """
+    Ask a yes/no question via input() and return the answer.
+
+    "question" is a string that is presented to the user.
+    "default" is the presumed answer if the user just hits <Enter>.
+        It must be "yes", "no" or None (meaning
+        an answer is required).
+
+    The "answer" return value is True for "yes" or False for "no".
+    """
+```
+
+```
+>>> from src.modules import builder
+>>> answer = builder.query_yes_no('Are you sure you want to continue?', default='yes')
+# Output: Are you sure you want to continue? [Y/n]
+```
