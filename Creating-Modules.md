@@ -1,5 +1,3 @@
-# Mandatory structure of a module
-
 You can do virtually anything inside your module, but you must add the following elements:
 
 ```python3
@@ -77,6 +75,8 @@ def close(self) -> None:
 
 This might be useful if you want to do any last thing (i.e. close a file).
 
+**Note:** The close method will be called only if there was a successful startup and it won't be called if the program terminated because of an exeption.
+
 ## On File Change
 ```python3
 def on_file_change(self, file) -> None:
@@ -91,3 +91,201 @@ If you change the survey file using the "c" option in the main interface, the CL
 **Warning:** It is not recommended to change the file attribute manually, use the main interface option instead.
 
 **Caveat:** Each time you get the `file` attribute (i.e. `x = self.file`), `self.file.seek(0)` will be called behind the scenes. This is to return the cursor to the beginning of the file. For this reason, you shouldn't use methods like `self.file.readline()`, because it will always read the same line; use `self.file.read()` instead.
+
+# Interface building utilities
+
+## Menu class
+
+This class provides methods to easily create menus. To create a menu you just need to create an instance of this class:
+
+```python3
+from src.modules import builder
+
+# ...
+
+my_menu = builder.Menu()
+
+# ...
+
+```
+There are three arguments you can set upon instantiating the Menu class:
+`extra_start: str`, defaults to `''` (empty string). Here you can tell the Menu object to display some additional text **before** the options.
+`extra_end: str`, defaults to `''` (empty string). Here you can tell the Menu object to display some additional text **after** the options, but before the prompt prefix (the `-->` arrow indicating that the CLI is waiting for some input).
+`back_option: bool`, defaults to `False`. This will automatically add a 'back' string option (explained below) that will return 'back' if chosen.
+
+### Displaying a menu
+
+To display the menu and prompt the user for a choice, you just need to add the following line to your code:
+```python3
+choice = my_menu.display()
+```
+
+### Adding options
+
+When you first create an instance of the Menu class, it won't include any option (unless you used the back_option), so now we will see how to add options to the menu, and then I will show you an usage example.
+
+There are two types of options: "numbered" options and "string" options. Two things can happen when you call `my_menu.display()` and the user chooses an option:
+
+1. The display method returns the option selected by the user, which may be a string with the number of the option (numbered options) or a string with the name of the option (string options).
+2. If you specified a callback method for the selected option, the display method will be in charge of returning the result of the callback (see below).
+
+**String options:** Options of this type will be displayed before the numbered options, and they are selected by using a letter or a word (the option name). To create a string option you have to use the `my_menu.add_string_option` method, which has the following [signature](https://stackoverflow.com/a/72789014):
+```python3
+def add_string_option(self, name, description, callback=None, *args, **kwargs) -> None:
+    """
+    These options will be displayed with the following format:
+        => '{name}' to {description}.
+    """
+    # ...
+```
+
+**Numbered options:** Options of this type will be selected by using a number (starting at 1). To create a numbered option you have to use the `my_menu.add_numbered_option` method, which has the following signature:
+```python3
+def add_numbered_option(self, description, callback=None, *args, **kwargs) -> None:
+    """
+    These options will be displayed with the following format:
+    >> [{option_number}] {description}.
+    """
+    # ...
+```
+
+Here you have an example using both options:
+
+```python3
+# Create Menu class instance.
+my_menu = builder.Menu()
+
+my_menu.add_string_option(name='test',
+                          description='test string options')
+
+my_menu.add_numbered_option(description='Test numbered options')
+
+choice = my_menu.display()
+print(choice)
+```
+
+Screenshot 1
+
+### Using callbacks.
+
+If you want to call a function (or method) when the option is selected, you can provide a callable object to the `callback` argument. Any argument you want to pass to the callback object must be provided as `*args` and/or `**kwargs`.
+
+Here you have an example (the `text` argument is a keyword argument):
+
+```python3
+def say_hello(*args, **kwargs):
+    print('Hello ' + kwargs['text'] + '!')
+    return 'Hi!'
+
+# ...
+
+my_menu = builder.Menu()
+my_menu.add_string_option(name='test',
+                          description='test string options')
+
+my_menu.add_numbered_option(description='Test numbered options', callback=say_hello, text='World')
+
+choice = my_menu.display()
+print('The callback returned: ' + choice)
+```
+This is the result of the previous code:
+
+Screenshot 2
+
+### Enabling/disabling options.
+
+You can enable or disable options temporarily.
+
+As you have seen, string and numbered options are displayed with `=>` and `>>` prefixes respectively. When options are disabled, the CLI will display them with the following prefixes: `=X` for string options, and `>X` for numbered options.
+
+**Note:** Options will be enabled by default.
+
+**To enable** an option you can use the `enable_option` method, which has the following signature:
+```python3
+def enable_option(self, name=None, index=None) -> None:
+    """
+    Enable a previously disabled menu option.
+    Raises: ModuleError if name or index is invalid.
+    """
+```
+If you want to enable a string option, you have to use the name argument, otherwise provide the index (starting at 1) of the numbered option you want to enable.
+
+**To disable** an option you can use the `disable_option` method:
+```python3
+def disable_option(self, name=None, index=None) -> None:
+    """
+    Disable menu option, this will cause the option to print a message and prompt for choice again.
+    Raises: ModuleError if name or index is invalid.
+    """
+```
+Again, if you want to disable a string option, you have to use the name argument, otherwise provide the index (starting at 1) of the numbered option you want to disable.
+
+### Removing options from the menu
+
+You can use the following methods to remove options:
+
+```python3
+def remove_string_option(self, name: str) -> None:
+    """
+    Remove menu option with the provided name.
+    """
+
+def remove_numbered_option(self, index: int) -> None:
+    """
+    Remove menu option with the provided index (index starts at 1).
+    """
+
+def remove_numbered_all(self) -> None:
+    """
+    Remove all numbered options.
+    """
+
+def remove_string_all(self) -> None:
+    """
+    Remove all string options.
+    """
+```
+
+**Note:** `remove_numbered_option` will not change the number of the other options.
+
+## Table Class
+
+You can create ASCII tables using the built-in `builder.Table` class, which is simply a wrapper around the [PrettyTable](https://github.com/jazzband/prettytable) package.
+
+Example:
+
+Screenshot 3
+
+### Create a Table
+
+To create a table you just need to create an instance of the Table class passing a list of columns:
+```python3
+from src.modules import builder
+
+my_table = builder.Table(['Column 1', 'Column 2', 'Column3'])
+```
+
+### Add Rows
+
+To add a row to your list you have to use the `add_row` method passing a list with all the columns of your row:
+```python3
+my_table.add_row(['Value 1', 'Value 2', 'Value 3'])
+```
+You also add rows upon creating the table, like this:
+```python3
+my_table = builder.Table(['Column 1', 'Column 2'], [['Row 1 A', 'Row 1 B'], ['Row 2 A', 'Row 2 B]])
+```
+
+**Note:** A row with less fields than columns in the table will be appended with empty spaces to fill the missing columns.
+
+### Display the Table
+
+Just do `print(my_table)`.
+
+### Other Methods
+
+WAC Survey Suite version 1.0 does not have any further Table methods, but remember that the Table class is just a wrapper around the PrettyTable class, so you con use the methods included there.
+
+## Other Utils
+
+query_yes_no
